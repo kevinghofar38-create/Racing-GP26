@@ -1,0 +1,32 @@
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, master]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Gabung dan ekstrak proyek
+        run: |
+          cat project.zip.part* > project.zip
+          unzip -q project.zip
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Unduh three.js
+        run: |
+          curl -fsSL https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js -o RiderRace-YamahaM1-Android/app/src/main/assets/three.min.js
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+      - name: Build APK
+        run: |
+          cd RiderRace-YamahaM1-Android
+          gradle assembleRelease --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RiderRace-YamahaM1-apk
+          path: RiderRace-YamahaM1-Android/app/build/outputs/apk/release/*.apk
